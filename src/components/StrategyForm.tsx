@@ -3,13 +3,20 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { StrategyParams } from "@/types";
-import { ArrowRight, Activity, Calendar, DollarSign } from "lucide-react";
+import { ArrowRight, Activity, Calendar, DollarSign, Search } from "lucide-react";
+
+const POPULAR_SYMBOLS = [
+    "AAPL", "MSFT", "GOOGL", "AMZN", "NVDA", "TSLA", "META", "BRK-B", "LLY", "V",
+    "BTC-USD", "ETH-USD", "SOL-USD", "BNB-USD", "XRP-USD", "ADA-USD",
+    "SPY", "QQQ", "IWM", "DIA", "GLD", "SLV", "TLT"
+];
 
 export default function StrategyForm() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const [formData, setFormData] = useState<StrategyParams>({
-    symbol: "MOCK",
+    symbol: "",
     startDate: "2023-01-01",
     endDate: "2023-12-31",
     shortWindow: 10,
@@ -60,16 +67,46 @@ export default function StrategyForm() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-2">
+          <div className="space-y-2 relative">
             <label className="text-sm font-medium text-zinc-300">Symbol</label>
-            <input
-              type="text"
-              name="symbol"
-              value={formData.symbol}
-              onChange={handleChange}
-              className="w-full px-4 py-2 bg-zinc-950 border border-zinc-800 rounded-lg focus:ring-2 focus:ring-emerald-500 text-white outline-none transition-all"
-              required
-            />
+            <div className="relative group">
+              <input
+                type="text"
+                name="symbol"
+                value={formData.symbol}
+                onChange={(e) => {
+                  handleChange(e);
+                  setShowSuggestions(true);
+                }}
+                onFocus={() => setShowSuggestions(true)}
+                onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                className="w-full px-4 py-2 bg-zinc-950 border border-zinc-800 rounded-lg focus:ring-2 focus:ring-emerald-500 text-white outline-none transition-all"
+                placeholder="Search symbol (e.g. AAPL)"
+                autoComplete="off"
+                required
+              />
+              {/* Suggestions Dropdown */}
+              {showSuggestions && (
+                <div className="absolute z-10 w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-lg shadow-xl max-h-60 overflow-y-auto">
+                    {POPULAR_SYMBOLS.filter(s => s.toLowerCase().includes(formData.symbol.toLowerCase())).map((sym) => (
+                        <div 
+                            key={sym}
+                            className="px-4 py-2 hover:bg-zinc-800 cursor-pointer text-zinc-300 hover:text-white transition-colors flex justify-between items-center"
+                            onClick={() => {
+                                setFormData(prev => ({ ...prev, symbol: sym }));
+                                setShowSuggestions(false);
+                            }}
+                        >
+                            <span>{sym}</span>
+                            {/* Optional: Add asset name if available */}
+                        </div>
+                    ))}
+                    {POPULAR_SYMBOLS.filter(s => s.toLowerCase().includes(formData.symbol.toLowerCase())).length === 0 && (
+                        <div className="px-4 py-2 text-zinc-500 text-sm">No matches found</div>
+                    )}
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="space-y-2">
