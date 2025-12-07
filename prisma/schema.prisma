@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  createdAt DateTime @default(now())
+  results   BacktestResult[]
+}
+
+model Strategy {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  results     BacktestResult[]
+}
+
+model BacktestResult {
+  id             Int      @id @default(autoincrement())
+  userId         Int?
+  strategyId     Int?
+  params         Json
+  metrics        Json     
+  equityCurve    Json     
+  createdAt      DateTime @default(now())
+
+  user     User?     @relation(fields: [userId], references: [id])
+  strategy Strategy? @relation(fields: [strategyId], references: [id])
+}
